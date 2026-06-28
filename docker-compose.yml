@@ -1,0 +1,98 @@
+services:
+  api-gateway:
+    build: ./services/api-gateway
+    ports:
+      - "${GATEWAY_PORT:-8080}:80"
+    depends_on:
+      - auth-service
+      - crypto-service
+      - message-service
+      - experiment-service
+      - frontend-nextjs
+    networks:
+      - internal
+
+  auth-service:
+    build: ./services/auth-service
+    environment:
+      - DATABASE_URL=${AUTH_DATABASE_URL:-sqlite:////app/data/auth.db}
+      - JWT_PRIVATE_KEY_PATH=${JWT_PRIVATE_KEY_PATH:-/app/keys/jwt_private.pem}
+      - JWT_PUBLIC_KEY_PATH=${JWT_PUBLIC_KEY_PATH:-/app/keys/jwt_public.pem}
+      - ACCESS_TOKEN_EXPIRE_MINUTES=${ACCESS_TOKEN_EXPIRE_MINUTES:-60}
+    volumes:
+      - auth-data:/app/data
+      - ./services/auth-service/keys:/app/keys:ro
+    networks:
+      - internal
+    healthcheck:
+      test: ["CMD", "python", "-c", "import urllib.request; urllib.request.urlopen('http://localhost:8001/health', timeout=3).read()"]
+      interval: 10s
+      timeout: 5s
+      retries: 3
+
+  crypto-service:
+    build: ./services/crypto-service
+    environment:
+      - DATABASE_URL=${CRYPTO_DATABASE_URL:-sqlite:////app/data/crypto.db}
+      - JWT_PUBLIC_KEY_PATH=${JWT_PUBLIC_KEY_PATH:-/app/keys/jwt_public.pem}
+    volumes:
+      - crypto-data:/app/data
+      - ./services/auth-service/keys:/app/keys:ro
+    networks:
+      - internal
+    healthcheck:
+      test: ["CMD", "python", "-c", "import urllib.request; urllib.request.urlopen('http://localhost:8002/health', timeout=3).read()"]
+      interval: 10s
+      timeout: 5s
+      retries: 3
+
+  message-service:
+    build: ./services/message-service
+    environment:
+      - DATABASE_URL=${MESSAGE_DATABASE_URL:-sqlite:////app/data/messages.db}
+      - JWT_PUBLIC_KEY_PATH=${JWT_PUBLIC_KEY_PATH:-/app/keys/jwt_public.pem}
+    volumes:
+      - message-data:/app/data
+      - ./services/auth-service/keys:/app/keys:ro
+    networks:
+      - internal
+    healthcheck:
+      test: ["CMD", "python", "-c", "import urllib.request; urllib.request.urlopen('http://localhost:8003/health', timeout=3).read()"]
+      interval: 10s
+      timeout: 5s
+      retries: 3
+
+  experiment-service:
+    build: ./services/experiment-service
+    environment:
+      - DATABASE_URL=${EXPERIMENT_DATABASE_URL:-sqlite:////app/data/experiments.db}
+    volumes:
+      - experiment-data:/app/data
+    networks:
+      - internal
+    healthcheck:
+      test: ["CMD", "python", "-c", "import urllib.request; urllib.request.urlopen('http://localhost:8004/health', timeout=3).read()"]
+      interval: 10s
+      timeout: 5s
+      retries: 3
+
+  frontend-nextjs:
+    build:
+      context: ./services/frontend-nextjs
+      args:
+        - DEPLOY_TARGET=docker
+    environment:
+      - NEXT_PUBLIC_API_BASE_URL=${NEXT_PUBLIC_API_BASE_URL:-http://localhost:8080/api}
+      - API_GATEWAY_URL=${API_GATEWAY_URL:-http://api-gateway}
+    networks:
+      - internal
+
+volumes:
+  auth-data:
+  crypto-data:
+  message-data:
+  experiment-data:
+
+networks:
+  internal:
+    driver: bridge
