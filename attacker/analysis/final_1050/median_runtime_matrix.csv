@@ -1,0 +1,8 @@
+profile,grid,rule_based,bandit
+toy_weak,0.795,1.16,0.989
+toy_medium,4.891,6.302,7.681
+toy_hard,27.57,113.255,29.907
+toy_harder_binary,20.438,85.773,24.725
+toy_harder_ternary,21.465,85.664,25.571
+toy_harder_uniform,3.231,3.451,14.157
+uniform_probe,0.962,1.217,5.02
