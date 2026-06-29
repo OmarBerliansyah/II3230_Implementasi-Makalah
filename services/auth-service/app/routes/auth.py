@@ -1,5 +1,3 @@
-"""Auth endpoints: register and login."""
-
 from fastapi import APIRouter, HTTPException
 from pydantic import BaseModel, Field
 
@@ -7,7 +5,6 @@ from ..core.security import create_access_token, hash_password, verify_password
 
 router = APIRouter(prefix="/auth", tags=["auth"])
 
-# In-memory user store (replace with SQLAlchemy + DB for production)
 _users: dict[str, dict] = {}
 
 

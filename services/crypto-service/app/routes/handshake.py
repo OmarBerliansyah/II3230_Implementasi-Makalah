@@ -1,5 +1,3 @@
-"""Handshake endpoints: challenge and verify."""
-
 import os
 import uuid
 
@@ -10,7 +8,6 @@ from ..core.lwe import generate_keypair, generate_params, verify_response
 
 router = APIRouter(prefix="/handshake", tags=["handshake"])
 
-# In-memory session store (replace with Redis or DB in production)
 _sessions: dict[str, dict] = {}
 
 
@@ -37,7 +34,6 @@ class VerifyResponse(BaseModel):
 
 @router.post("/challenge", response_model=ChallengeResponse)
 def create_challenge():
-    """Generate a new LWE challenge and return public samples."""
     params = generate_params()
     keypair = generate_keypair(params, seed=int.from_bytes(os.urandom(4), "little"))
     session_id = str(uuid.uuid4())
@@ -63,7 +59,6 @@ def create_challenge():
 
 @router.post("/verify", response_model=VerifyResponse)
 def verify_challenge(req: VerifyRequest):
-    """Verify a client handshake response."""
     session = _sessions.get(req.session_id)
     if not session:
         raise HTTPException(status_code=404, detail="Session not found")

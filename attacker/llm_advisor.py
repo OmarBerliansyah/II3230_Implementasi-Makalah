@@ -1,5 +1,3 @@
-"""Generate local LLM planning advice from experiment logs."""
-
 from __future__ import annotations
 
 import argparse

@@ -1,5 +1,3 @@
-"""JWT ES256 signing and verification, password hashing."""
-
 from __future__ import annotations
 
 import os
@@ -56,11 +54,6 @@ def decode_access_token(token: str) -> dict:
 
 
 def generate_ec_keypair(out_dir: str | Path = DEFAULT_KEY_DIR) -> None:
-    """Generate an EC P-256 keypair and write PEM files to out_dir.
-
-    Run once during development setup:
-        python -c "from app.core.security import generate_ec_keypair; generate_ec_keypair()"
-    """
     key_dir = Path(out_dir)
     key_dir.mkdir(parents=True, exist_ok=True)
     key = ec.generate_private_key(ec.SECP256R1())

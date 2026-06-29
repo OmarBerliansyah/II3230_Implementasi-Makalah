@@ -1,5 +1,3 @@
-"""Public parameter endpoint (attacked by the attacker agent)."""
-
 from fastapi import APIRouter, HTTPException
 from pydantic import BaseModel
 
@@ -21,11 +19,6 @@ class PublicParams(BaseModel):
 
 @router.get("/params", response_model=PublicParams)
 def get_public_params(session_id: str):
-    """Return the public LWE samples for an existing session.
-
-    This endpoint intentionally exposes only the public components (A, b).
-    The secret s is never returned.
-    """
     session = _sessions.get(session_id)
     if not session:
         raise HTTPException(status_code=404, detail="Session not found")

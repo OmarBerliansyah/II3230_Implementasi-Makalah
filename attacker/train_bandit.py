@@ -1,5 +1,3 @@
-"""Train the Level 2 LinUCB policy across Toy-LWE difficulty profiles."""
-
 from __future__ import annotations
 
 import argparse

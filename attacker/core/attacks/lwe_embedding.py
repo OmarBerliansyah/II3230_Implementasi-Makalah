@@ -1,14 +1,3 @@
-"""LWE embedding attack (Kannan embedding).
-
-Embeds the LWE problem into a higher-dimensional lattice so that
-the secret vector becomes a short vector, then applies lattice
-reduction (LLL/BKZ) to recover it.
-
-This module constructs the embedding lattice only. Reduction is
-delegated to LLLAttack or BKZAttack so that the lattice construction
-logic stays separate from the reduction algorithm.
-"""
-
 import time
 
 import numpy as np
@@ -23,18 +12,6 @@ def build_embedding_lattice(
     q: int,
     scale: float = 1.0,
 ) -> np.ndarray:
-    """Build the Kannan embedding lattice for LWE.
-
-    The row basis has the form:
-        [ I   A^T   0 ]
-        [ 0   q*I   0 ]
-        [ 0   b^T  scale]
-
-    Combining the final row with the rows selected by the secret gives a
-    short vector proportional to (-s, e, scale), where b = A*s + e mod q.
-
-    Returns a 2D integer numpy array representing the basis matrix.
-    """
     m, n = A.shape
     dim = n + m + 1
 
@@ -51,13 +28,6 @@ def build_embedding_lattice(
 
 
 class LWEEmbeddingAttack(AttackBackend):
-    """Constructs the embedding lattice and reports the matrix.
-
-    Actual reduction must be triggered by wrapping this with
-    LLLAttack or BKZAttack. Standalone, this class is used to
-    verify lattice construction logic in unit tests.
-    """
-
     def run(self, samples: LWEPublicSamples, config: AttackConfig) -> AttackResult:
         m_use = config.num_samples or samples.m
         A_sub = samples.A[:m_use]

@@ -1,5 +1,3 @@
-"""LLL lattice reduction attack on Toy-LWE."""
-
 import time
 
 import numpy as np
@@ -10,9 +8,8 @@ from .lwe_embedding import build_embedding_lattice
 
 
 def _try_fpylll_lll(basis: np.ndarray, delta: float) -> np.ndarray | None:
-    """Attempt LLL reduction via fpylll. Returns reduced basis or None."""
     try:
-        from fpylll import IntegerMatrix, LLL  # type: ignore
+        from fpylll import IntegerMatrix, LLL
 
         dim = basis.shape[0]
         matrix = IntegerMatrix(dim, dim)
@@ -29,7 +26,6 @@ def _try_fpylll_lll(basis: np.ndarray, delta: float) -> np.ndarray | None:
 
 
 def _gram_schmidt_lll(basis: np.ndarray, delta: float) -> np.ndarray:
-    """Pure-Python LLL for small development instances."""
     reduced = basis.astype(float).copy()
     dimension = reduced.shape[0]
     mu = np.zeros((dimension, dimension))
@@ -92,7 +88,6 @@ def _extract_secret(
     b: np.ndarray,
     q: int,
 ) -> np.ndarray | None:
-    """Return the row-derived secret that best satisfies b = A*s + e mod q."""
     secret_size = A.shape[1]
     best_candidate: np.ndarray | None = None
     best_error: int | None = None
@@ -111,8 +106,6 @@ def _extract_secret(
 
 
 class LLLAttack(AttackBackend):
-    """LLL reduction on the Kannan embedding lattice."""
-
     def run(self, samples: LWEPublicSamples, config: AttackConfig) -> AttackResult:
         samples_used = config.num_samples or samples.m
         A_sub = samples.A[:samples_used]

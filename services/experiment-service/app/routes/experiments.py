@@ -1,9 +1,3 @@
-"""Experiment log ingestion and retrieval endpoints.
-
-The attacker agent POSTs run records here after each experiment.
-The frontend dashboard GETs aggregated results for visualisation.
-"""
-
 import uuid
 from datetime import datetime, timezone
 from typing import Any
@@ -48,7 +42,6 @@ class RunRecordResponse(RunRecord):
 
 @router.post("/runs", response_model=RunRecordResponse, status_code=201)
 def ingest_run(record: RunRecord):
-    """Accept a single experiment run record from the attacker agent."""
     doc = record.model_dump()
     doc["run_id"] = record.run_id or str(uuid.uuid4())[:8]
     doc["ingested_at"] = datetime.now(timezone.utc).isoformat()
@@ -58,7 +51,6 @@ def ingest_run(record: RunRecord):
 
 @router.post("/runs/batch", status_code=201)
 def ingest_batch(records: list[RunRecord]):
-    """Accept a batch of run records."""
     ingested = []
     for record in records:
         doc = record.model_dump()
@@ -74,14 +66,12 @@ def list_runs(
     strategy: str | None = Query(None),
     limit: int = Query(100, ge=1, le=1000),
 ):
-    """List experiment runs, optionally filtered by strategy."""
     filtered = _runs if strategy is None else [r for r in _runs if r["strategy"] == strategy]
     return [RunRecordResponse(**r) for r in filtered[-limit:]]
 
 
 @router.get("/summary")
 def summary():
-    """Return aggregate statistics across all stored runs."""
     if not _runs:
         return {"total_runs": 0}
 

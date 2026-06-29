@@ -1,9 +1,3 @@
-"""Toy-LWE target adapter.
-
-Fetches public samples either from a live crypto-service endpoint
-or generates a deterministic local instance for offline experiments.
-"""
-
 from __future__ import annotations
 
 from dataclasses import dataclass
@@ -29,20 +23,12 @@ class ToyLWEConfig:
 class ToyLWEInstance:
     A: np.ndarray
     b: np.ndarray
-    s: np.ndarray   # ground-truth secret (only available locally)
-    e: np.ndarray   # noise vector (only available locally)
+    s: np.ndarray
+    e: np.ndarray
     config: ToyLWEConfig
 
 
 def generate_toy_lwe(config: ToyLWEConfig) -> ToyLWEInstance:
-    """Generate a deterministic Toy-LWE instance from config.
-
-    b = A*s + e  (mod q)
-
-    All arithmetic is mod q. The secret and noise distributions are
-    parameterised by config; this function does not apply any error
-    correction or encoding beyond the plain LWE relation.
-    """
     rng = np.random.default_rng(config.seed)
 
     A = rng.integers(0, config.q, size=(config.m, config.n))
@@ -66,11 +52,6 @@ def generate_toy_lwe(config: ToyLWEConfig) -> ToyLWEInstance:
 
 
 class LocalToyLWEAdapter(TargetAdapter):
-    """Generates and holds a local Toy-LWE instance (offline mode).
-
-    Useful for experiment runner when no live service is available.
-    """
-
     def __init__(self, config: ToyLWEConfig) -> None:
         self._config = config
         self._instance: ToyLWEInstance | None = None
@@ -88,11 +69,6 @@ class LocalToyLWEAdapter(TargetAdapter):
         )
 
     def ground_truth_secret(self) -> np.ndarray:
-        """Return the true secret vector for evaluation purposes.
-
-        Only available for local instances where the secret is known.
-        Must be called after fetch_public_samples().
-        """
         if self._instance is None:
             raise RuntimeError("fetch_public_samples must be called first")
         return self._instance.s.copy()
@@ -105,12 +81,6 @@ class LocalToyLWEAdapter(TargetAdapter):
 
 
 class RemoteToyLWEAdapter(TargetAdapter):
-    """Fetches public samples from a live crypto-service via HTTP.
-
-    The adapter only uses the public API; it never reads internal
-    service state or the database directly.
-    """
-
     def __init__(self, base_url: str, session_id: str) -> None:
         self._base_url = base_url.rstrip("/")
         self._session_id = session_id
@@ -134,8 +104,6 @@ class RemoteToyLWEAdapter(TargetAdapter):
         return self._cached
 
     def verify_secret(self, secret_candidate: Any) -> bool:
-        # Black-box setting: no ground truth available remotely.
-        # We can only verify indirectly via the handshake endpoint.
         raise NotImplementedError(
             "Secret verification is not available in remote mode. "
             "Use the handshake/verify endpoint or compare encrypted payloads."

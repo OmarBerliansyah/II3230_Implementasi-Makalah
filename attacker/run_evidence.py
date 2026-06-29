@@ -1,5 +1,3 @@
-"""Run paper-oriented Toy-LWE evidence experiments."""
-
 from __future__ import annotations
 
 import argparse

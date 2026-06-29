@@ -1,5 +1,3 @@
-"""Reward computation and secret distance evaluation."""
-
 from dataclasses import dataclass
 
 import numpy as np
@@ -28,13 +26,7 @@ def compute_secret_distance(
     true_secret: np.ndarray,
     q: int,
 ) -> float:
-    """Compute L2 distance between recovered and true secret mod q.
-
-    Treats each component as a residue in [-q/2, q/2) to account for
-    modular arithmetic wrap-around.
-    """
     diff = (recovered.astype(int) - true_secret.astype(int)) % q
-    # Fold into [-q/2, q/2)
     diff = np.where(diff > q // 2, diff - q, diff)
     return float(np.linalg.norm(diff))
 
@@ -43,14 +35,6 @@ def compute_reward(
     result: AttackResult,
     context: RewardContext | None = None,
 ) -> float:
-    """Compute scalar reward for a single attack episode.
-
-    reward = success_bonus
-             - runtime_penalty_scale * runtime_seconds
-             - memory_penalty_scale * memory_bytes
-             - retry_penalty * retries_used
-             [- timeout_penalty if result.error contains 'timeout']
-    """
     context = context or RewardContext()
     weights = context.weights
     reward = 0.0

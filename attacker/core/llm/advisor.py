@@ -1,5 +1,3 @@
-"""Optional local LLM advisor for Toy-LWE experiment analysis."""
-
 from __future__ import annotations
 
 import json

@@ -1,17 +1,3 @@
-"""Entry point for running experiments from the command line.
-
-Usage examples:
-
-  # Run 20 episodes with the rule-based policy on a local instance
-  python run_experiment.py --policy rule_based --episodes 20 --n 12 --q 97 --seed 42
-
-  # Run the bandit policy with more episodes for learning
-  python run_experiment.py --policy bandit --episodes 100 --n 16 --q 97 --seed 0
-
-  # Grid search baseline
-  python run_experiment.py --policy grid --episodes 24 --n 8 --q 53 --seed 1
-"""
-
 import argparse
 import sys
 from pathlib import Path

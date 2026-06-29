@@ -1,10 +1,3 @@
-"""Toy-LWE key exchange core for the crypto-service.
-
-Generates LWE instances, produces handshake challenges, and derives
-session keys via HKDF. This module is the single source of LWE math
-within the service; no LWE logic should appear in route handlers.
-"""
-
 from __future__ import annotations
 
 from dataclasses import dataclass
@@ -49,7 +42,6 @@ def generate_params(
     secret_distribution: str = DEFAULT_SECRET_DISTRIBUTION,
     seed: int | None = None,
 ) -> dict:
-    """Return public LWE parameters (no secret, no noise)."""
     params = LWEParameterSet(
         n=n,
         q=q,
@@ -72,15 +64,6 @@ def _generate_secret(rng: np.random.Generator, n: int, q: int, distribution: str
 
 
 def generate_keypair(params: dict, seed: int | None = None) -> dict:
-    """Generate a server-side LWE keypair.
-
-    Returns:
-        {
-            "A": [[...], ...],   # public matrix (m x n), JSON-serialisable
-            "b": [...],          # public vector (m,)
-            "s": [...],          # secret key (n,) – NEVER sent to client
-        }
-    """
     n, q, m, noise_bound = params["n"], params["q"], params["m"], params["noise_bound"]
     secret_distribution = params.get("secret_distribution", DEFAULT_SECRET_DISTRIBUTION)
     rng = np.random.default_rng(seed)
@@ -103,11 +86,6 @@ def verify_response(
     q: int,
     noise_bound: int,
 ) -> bool:
-    """Check whether the client's response is consistent with the LWE instance.
-
-    In a real protocol the client computes b_client = A^T * r + e' for some
-    random r. Here we check approximate consistency as a simplified handshake.
-    """
     diff = (np.array(b_client, dtype=np.int64) - np.array(b_server, dtype=np.int64)) % q
     diff = np.where(diff > q // 2, diff - q, diff)
     return bool(np.max(np.abs(diff)) <= noise_bound * 2)
@@ -119,12 +97,6 @@ def hkdf_derive_key(
     info: bytes = b"toy-lwe-session-key",
     length: int = 32,
 ) -> bytes:
-    """HKDF-SHA256 key derivation.
-
-    Derives a session key from the shared material produced during
-    the LWE handshake. This is the only key used for AES-GCM payload
-    encryption; Toy-LWE itself is not used to encrypt messages.
-    """
     if salt is None:
         salt = bytes(32)
 

@@ -1,5 +1,3 @@
-"""Level 2 - contextual bandit policy using LinUCB."""
-
 from __future__ import annotations
 
 import json
@@ -47,8 +45,6 @@ def _context_vector(features: ExperimentFeatures) -> np.ndarray:
 
 
 class LinUCBBanditPolicy(AgentPolicy):
-    """LinUCB contextual bandit for attack-parameter selection."""
-
     def __init__(self, alpha: float = 1.0, model_path: str | Path | None = None) -> None:
         self._alpha = alpha
         dimension = len(

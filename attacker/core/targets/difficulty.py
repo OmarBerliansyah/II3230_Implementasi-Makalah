@@ -1,5 +1,3 @@
-"""Named Toy-LWE difficulty profiles for reproducible experiments."""
-
 from __future__ import annotations
 
 from dataclasses import dataclass

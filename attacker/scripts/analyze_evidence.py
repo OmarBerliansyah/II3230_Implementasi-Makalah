@@ -1,5 +1,3 @@
-"""Create paper-ready tables and plots from Toy-LWE evidence logs."""
-
 from __future__ import annotations
 
 import argparse

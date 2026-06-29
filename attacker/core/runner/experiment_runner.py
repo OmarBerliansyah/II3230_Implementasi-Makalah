@@ -1,16 +1,3 @@
-"""ExperimentRunner: orchestrates the agent-attack-evaluate loop.
-
-Responsibilities:
-- Generate or load a target LWE instance.
-- Call the agent policy to select an attack configuration.
-- Execute the attack backend.
-- Evaluate the result and compute reward.
-- Log structured metrics to CSV/JSON.
-
-The runner does not contain any cryptographic logic or agent learning
-internals; it is purely an orchestrator.
-"""
-
 from __future__ import annotations
 
 import csv
@@ -56,8 +43,6 @@ class RunRecord:
 
 
 class ExperimentRunner:
-    """Runs a sequence of episodes: target → policy → attack → evaluate → log."""
-
     def __init__(
         self,
         adapter: TargetAdapter,
@@ -89,7 +74,7 @@ class ExperimentRunner:
                 m=samples.m,
                 noise_bound_estimate=lwe_config.noise_bound if lwe_config else None,
                 episode=episode,
-                history=list(self._history[-10:]),  # sliding window
+                history=list(self._history[-10:]),
                 secret_distribution=lwe_config.secret_distribution if lwe_config else "unknown",
             )
 
@@ -97,7 +82,6 @@ class ExperimentRunner:
             backend = get_backend(attack_config.backend)
             result = backend.run(samples, attack_config)
 
-            # Annotate distance if we have ground truth
             if (
                 result.success
                 and result.recovered_secret is not None

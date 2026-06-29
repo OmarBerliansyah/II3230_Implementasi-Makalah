@@ -1,10 +1,3 @@
-"""Level 0 – Random policy (baseline).
-
-Selects attack parameters uniformly at random from a fixed discrete set.
-No learning, no memory of past results. Used as the baseline comparison
-for all higher-level agents.
-"""
-
 import random
 
 from ..attacks.base import AttackConfig
@@ -18,8 +11,6 @@ _SAMPLE_FRACTIONS = [0.5, 0.75, 1.0]
 
 
 class RandomPolicy(AgentPolicy):
-    """Uniformly random parameter selection (Level 0 baseline)."""
-
     def __init__(self, seed: int | None = None) -> None:
         self._rng = random.Random(seed)
 
